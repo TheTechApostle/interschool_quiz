@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Inter-School Fellowship Quiz – Badore Group</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #F0D07A;
+    --deep-blue: #0D1B3E;
+    --mid-blue: #1A3265;
+    --sky: #2B5BA8;
+    --white: #FFFFFF;
+    --off-white: #F7F4EF;
+    --text: #1A1A2E;
+    --correct: #1A7C4A;
+    --wrong: #B5272E;
+    --correct-bg: #D4EDDA;
+    --wrong-bg: #F8D7DA;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--off-white);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ─── HEADER ─────────────────────────────── */
+  .site-header {
+    background: linear-gradient(160deg, var(--deep-blue) 0%, var(--mid-blue) 60%, var(--sky) 100%);
+    color: var(--white);
+    padding: 2.5rem 1rem 2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .site-header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    pointer-events: none;
+  }
+  .cross-icon {
+    font-size: 2.2rem;
+    color: var(--gold);
+    margin-bottom: .4rem;
+    display: block;
+  }
+  .header-org {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.4rem, 4vw, 2.2rem);
+    font-weight: 900;
+    letter-spacing: .02em;
+    line-height: 1.2;
+    color: var(--white);
+  }
+  .header-group {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--gold-light);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    margin-top: .35rem;
+  }
+  .header-date {
+    display: inline-block;
+    margin-top: .8rem;
+    padding: .3rem 1.1rem;
+    border: 1.5px solid var(--gold);
+    border-radius: 2rem;
+    font-size: .85rem;
+    color: var(--gold-light);
+    letter-spacing: .08em;
+  }
+  .gold-line {
+    width: 80px;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 1.1rem auto .5rem;
+  }
+
+  /* ─── TABS ─────────────────────────────────── */
+  .nav-tabs-wrap {
+    background: var(--deep-blue);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,.25);
+  }
+  .nav-tabs {
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+    border-bottom: none;
+    padding: 0 .5rem;
+  }
+  .nav-tabs::-webkit-scrollbar { display: none; }
+  .nav-tabs .nav-link {
+    color: rgba(255,255,255,.6);
+    font-weight: 600;
+    font-size: .83rem;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    border: none;
+    border-bottom: 3px solid transparent;
+    border-radius: 0;
+    padding: .9rem 1.1rem;
+    white-space: nowrap;
+    transition: color .2s, border-color .2s;
+  }
+  .nav-tabs .nav-link:hover { color: var(--gold-light); }
+  .nav-tabs .nav-link.active {
+    background: transparent;
+    color: var(--gold);
+    border-bottom: 3px solid var(--gold);
+  }
+
+  /* ─── QUIZ PANEL ────────────────────────────── */
+  .quiz-section { padding: 1.8rem 1rem 3rem; max-width: 820px; margin: 0 auto; }
+
+  .quiz-level-badge {
+    display: inline-block;
+    background: var(--deep-blue);
+    color: var(--gold-light);
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    padding: .25rem .75rem;
+    border-radius: 2rem;
+    margin-bottom: 1rem;
+  }
+
+  .progress-bar-wrap {
+    background: #dde3ed;
+    border-radius: 8px;
+    height: 7px;
+    margin-bottom: 1.5rem;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--sky), var(--gold));
+    border-radius: 8px;
+    transition: width .4s ease;
+  }
+
+  .q-counter {
+    font-size: .82rem;
+    color: #6b7280;
+    font-weight: 500;
+    margin-bottom: .4rem;
+  }
+
+  .question-card {
+    background: var(--white);
+    border-radius: 14px;
+    padding: 1.6rem 1.8rem;
+    box-shadow: 0 2px 18px rgba(13,27,62,.09);
+    margin-bottom: 1.4rem;
+  }
+  .question-text {
+    font-size: 1.05rem;
+    font-weight: 600;
+    line-height: 1.6;
+    margin-bottom: 1.2rem;
+    color: var(--deep-blue);
+  }
+
+  .option-btn {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: #f0f4fb;
+    border: 2px solid #dde3f0;
+    border-radius: 10px;
+    padding: .75rem 1.1rem;
+    font-size: .95rem;
+    font-weight: 500;
+    color: var(--text);
+    cursor: pointer;
+    margin-bottom: .6rem;
+    transition: background .15s, border-color .15s, transform .1s;
+    position: relative;
+  }
+  .option-btn:hover:not(:disabled) {
+    background: #e3eaf7;
+    border-color: var(--sky);
+    transform: translateX(3px);
+  }
+  .option-btn.correct {
+    background: var(--correct-bg);
+    border-color: var(--correct);
+    color: var(--correct);
+    font-weight: 700;
+  }
+  .option-btn.wrong {
+    background: var(--wrong-bg);
+    border-color: var(--wrong);
+    color: var(--wrong);
+  }
+  .option-btn:disabled { cursor: not-allowed; }
+
+  .feedback-box {
+    border-radius: 10px;
+    padding: .85rem 1.1rem;
+    font-size: .9rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    display: none;
+  }
+  .feedback-box.correct { background: var(--correct-bg); color: var(--correct); display: block; }
+  .feedback-box.wrong   { background: var(--wrong-bg);   color: var(--wrong);   display: block; }
+
+  .btn-nav {
+    background: var(--deep-blue);
+    color: var(--white);
+    border: none;
+    border-radius: 10px;
+    padding: .7rem 1.6rem;
+    font-weight: 600;
+    font-size: .95rem;
+    cursor: pointer;
+    transition: background .2s, transform .1s;
+  }
+  .btn-nav:hover { background: var(--sky); transform: translateY(-1px); }
+  .btn-nav:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+
+  .btn-restart {
+    background: transparent;
+    color: var(--sky);
+    border: 2px solid var(--sky);
+    border-radius: 10px;
+    padding: .65rem 1.4rem;
+    font-weight: 600;
+    font-size: .9rem;
+    cursor: pointer;
+    margin-left: .6rem;
+    transition: background .2s, color .2s;
+  }
+  .btn-restart:hover { background: var(--sky); color: white; }
+
+  /* ─── SCORE CARD ─────────────────────────────── */
+  .score-card {
+    background: var(--white);
+    border-radius: 16px;
+    padding: 2.4rem 2rem;
+    text-align: center;
+    box-shadow: 0 4px 24px rgba(13,27,62,.12);
+    display: none;
+  }
+  .score-card.visible { display: block; }
+  .score-circle {
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--deep-blue), var(--sky));
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 1rem;
+    flex-direction: column;
+  }
+  .score-circle .sc-num { font-size: 2.1rem; font-weight: 900; color: var(--gold); line-height: 1; }
+  .score-circle .sc-den { font-size: .95rem; color: rgba(255,255,255,.7); }
+  .score-title { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 700; color: var(--deep-blue); margin-bottom: .5rem; }
+  .score-pct  { font-size: 2.4rem; font-weight: 900; color: var(--gold); }
+  .score-msg  { font-size: 1rem; color: #6b7280; margin-top: .4rem; }
+
+  /* ─── OPEN-ENDED QUIZ (Bible / Current Affairs) ── */
+  .open-q-card {
+    background: var(--white);
+    border-radius: 14px;
+    padding: 1.4rem 1.6rem;
+    box-shadow: 0 2px 14px rgba(13,27,62,.08);
+    margin-bottom: 1rem;
+  }
+  .open-q-num {
+    font-size: .78rem;
+    font-weight: 700;
+    color: var(--gold);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    margin-bottom: .3rem;
+  }
+  .open-q-text { font-size: .98rem; font-weight: 600; color: var(--deep-blue); margin-bottom: .7rem; line-height: 1.55; }
+  .reveal-btn {
+    background: var(--deep-blue);
+    color: var(--white);
+    border: none;
+    border-radius: 8px;
+    padding: .45rem 1rem;
+    font-size: .82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .2s;
+  }
+  .reveal-btn:hover { background: var(--sky); }
+  .answer-box {
+    margin-top: .7rem;
+    background: #eef5f0;
+    border-left: 4px solid var(--correct);
+    padding: .65rem .9rem;
+    border-radius: 6px;
+    font-size: .9rem;
+    color: #155724;
+    display: none;
+  }
+  .answer-box.shown { display: block; }
+  .answer-ref { font-size: .78rem; color: #4a7c59; margin-top: .3rem; font-style: italic; }
+
+  /* ─── QUESTION NUMBER GRID ── */
+  .q-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .45rem;
+    margin-bottom: 1.5rem;
+  }
+  .q-num-btn {
+    width: 38px; height: 38px;
+    border-radius: 8px;
+    border: 2px solid #c9d3e8;
+    background: #f0f4fb;
+    color: var(--deep-blue);
+    font-size: .82rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .15s, border-color .15s, color .15s, transform .1s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .q-num-btn:hover { background: #dce5f5; border-color: var(--sky); transform: scale(1.08); }
+  .q-num-btn.active {
+    background: var(--deep-blue);
+    border-color: var(--deep-blue);
+    color: var(--gold);
+    transform: scale(1.08);
+  }
+  .q-num-btn.answered {
+    background: #d4edda;
+    border-color: var(--correct);
+    color: var(--correct);
+  }
+  .q-num-btn.answered.active {
+    background: var(--correct);
+    border-color: var(--correct);
+    color: #fff;
+  }
+  .q-panel { display: none; }
+  .q-panel.visible { display: block; }
+  .q-placeholder {
+    background: var(--white);
+    border-radius: 14px;
+    padding: 2.2rem 1.4rem;
+    text-align: center;
+    box-shadow: 0 2px 14px rgba(13,27,62,.07);
+    color: #9aa3b5;
+    font-size: .95rem;
+  }
+  .q-placeholder .big-icon { font-size: 2.2rem; margin-bottom: .5rem; }
+
+  @media (max-width: 576px) {
+    .question-card { padding: 1.2rem 1rem; }
+    .quiz-section   { padding: 1.2rem .7rem 2.5rem; }
+    .q-num-btn { width: 34px; height: 34px; font-size: .78rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ════════════════════ HEADER ════════════════════ -->
+<header class="site-header">
+  <span class="cross-icon">✝</span>
+  <div class="header-org">Inter-School Fellowship</div>
+  <div class="header-group">Badore Group</div>
+  <div class="gold-line"></div>
+  <div class="header-date">📅 &nbsp;26th June, 2026</div>
+</header>
+
+<!-- ════════════════════ TABS ════════════════════ -->
+<div class="nav-tabs-wrap">
+  <ul class="nav nav-tabs" id="quizTabs" role="tablist">
+    <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-target="bible" type="button">📖 Bible Quiz</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-target="current" type="button">🗞 Current Affairs</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-target="literacy" type="button">✏️ Literacy</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-target="mathJSS" type="button">📐 Maths – JSS</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-target="mathSS" type="button">📐 Maths – SS</button></li>
+  </ul>
+</div>
+
+<!-- ════════════════════ CONTENT ════════════════════ -->
+<main>
+
+<!-- ── BIBLE QUIZ (open-ended) ── -->
+<section class="quiz-section" id="tab-bible">
+  <div class="quiz-level-badge">Bible Knowledge</div>
+  <div id="bible-questions"></div>
+</section>
+
+<!-- ── CURRENT AFFAIRS (open-ended) ── -->
+<section class="quiz-section d-none" id="tab-current">
+  <div class="quiz-level-badge">Current Affairs</div>
+  <div id="current-questions"></div>
+</section>
+
+<!-- ── LITERACY (MCQ) ── -->
+<section class="quiz-section d-none" id="tab-literacy">
+  <div class="quiz-level-badge">Literacy &amp; English</div>
+  <div id="literacy-quiz"></div>
+</section>
+
+<!-- ── MATHS JSS (MCQ) ── -->
+<section class="quiz-section d-none" id="tab-mathJSS">
+  <div class="quiz-level-badge">JSS Mathematics</div>
+  <div id="mathJSS-quiz"></div>
+</section>
+
+<!-- ── MATHS SS (MCQ) ── -->
+<section class="quiz-section d-none" id="tab-mathSS">
+  <div class="quiz-level-badge">SS Mathematics</div>
+  <div id="mathSS-quiz"></div>
+</section>
+
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+<script>
+/* ══════════════════════════════════════
+   DATA
+══════════════════════════════════════ */
+
+const BIBLE = [
+  { q:"Who built the ark and how many of each clean animal did he take?",
+    a:"Noah – 7 pairs (14) of each clean animal; 1 pair (2) of each unclean animal.", ref:"Genesis 6:18-22, 7:2-3" },
+  { q:"What was the name of the mountain where Moses received the Ten Commandments?",
+    a:"Mount Sinai.", ref:"Exodus 19:1-2, 20:1-17" },
+  { q:"Which prophet was swallowed by a great fish?",
+    a:"Jonah.", ref:"Jonah 1:17" },
+  { q:"Who killed Goliath with a sling and a stone?",
+    a:"David.", ref:"1 Samuel 17:49-50" },
+  { q:"What did Jacob wrestle with all night before meeting Esau?",
+    a:"A man / God (the Angel of the Lord).", ref:"Genesis 32:24-30" },
+  { q:"Who betrayed Jesus for 30 pieces of silver?",
+    a:"Judas Iscariot.", ref:"Matthew 26:14-15" },
+  { q:"How many books are in the New Testament?",
+    a:"27 books (Matthew to Revelation).", ref:"" },
+  { q:'What is the shortest verse in the Bible?',
+    a:'"Jesus wept."', ref:"John 11:35" },
+  { q:"On what day was Jesus crucified according to the Gospels?",
+    a:"Friday / Preparation Day.", ref:"Mark 15:42, John 19:31" },
+  { q:"Who wrote the majority of the New Testament epistles?",
+    a:"Paul (Romans to Philemon).", ref:"" },
+  { q:'"For I know the plans I have for you" is from which book and chapter?',
+    a:"Jeremiah 29:11.", ref:"Jeremiah 29:11" },
+  { q:"Which woman hid the Israelite spies in Jericho?",
+    a:"Rahab.", ref:"Joshua 2:1-6" },
+  { q:"What did Jesus turn into wine at the wedding in Cana?",
+    a:"Water.", ref:"John 2:7-9" },
+  { q:"Who was thrown into the lion's den but came out unharmed?",
+    a:"Daniel.", ref:"Daniel 6:16-22" },
+  { q:"What are the first 4 books of the New Testament called?",
+    a:"The Gospels: Matthew, Mark, Luke and John.", ref:"" },
+  { q:"Which king had a handwriting appear on the wall during a feast?",
+    a:"Belshazzar.", ref:"Daniel 5:1-5" },
+  { q:"In Genesis 35:4, what did Jacob bury under the oak tree near Shechem?",
+    a:"Foreign gods and the earrings/rings in their ears.", ref:"Genesis 35:4" },
+  { q:"What did Jesus say is the greatest commandment?",
+    a:"Love God with all your heart, soul and mind; and love your neighbour as yourself.", ref:"Matthew 22:37-39" },
+  { q:'Who said, "As for me and my house, we will serve the Lord"?',
+    a:"Joshua.", ref:"Joshua 24:15" },
+  { q:'What does "Emmanuel" mean?',
+    a:'"God with us."', ref:"Matthew 1:23" }
+];
+
+const CURRENT = [
+  { q:"What major bill was passed on May 31, 2018 to reduce the age for running for political office?",
+    a:"The Not Too Young To Run Bill – lowered the age requirement for running for political office.", ref:"" },
+  { q:"Who was sworn in as President of Nigeria on May 29, 2023?",
+    a:"Bola Ahmed Tinubu.", ref:"" },
+  { q:"Who is the current Senate President of Nigeria as of June 2026?",
+    a:"Godswill Obot Akpabio.", ref:"" },
+  { q:"What movement and protest against police brutality took place on October 20, 2020?",
+    a:"The EndSARS Protest.", ref:"" },
+  { q:"Which country's Prime Minister Keir Starmer resigned in June 2026?",
+    a:"United Kingdom.", ref:"" },
+  { q:"Who is the current Speaker of the House of Representatives as of June 2026?",
+    a:"Tajudeen Abbas.", ref:"" },
+  { q:"What policy caused a cash crisis in Nigeria in January 2023?",
+    a:"The Naira redesign policy.", ref:"" },
+  { q:"Which state governor was re-elected in the Ekiti 2026 governorship election with 319,224 votes?",
+    a:"Biodun Oyebanji of APC.", ref:"" },
+  { q:"Where were the first round of Iran-US negotiations held in June 2026?",
+    a:"Switzerland / Geneva.", ref:"" },
+  { q:"Which financial company's CEO pledged to support Nigeria's digital economy and SME formalisation in June 2026?",
+    a:"Mastercard.", ref:"" },
+  { q:"What was the date of the Chibok girls' kidnapping by Boko Haram?",
+    a:"April 14, 2014.", ref:"" },
+  { q:"How many people were reported kidnapped across Nigeria in May 2026 according to Nextier's database?",
+    a:"279 persons.", ref:"" },
+  { q:"Who is the current Chief of Defence Staff as of the October 2025 reshuffle?",
+    a:"General Olufemi Oluyede.", ref:"" },
+  { q:"How many ECOWAS member states remain after Burkina Faso, Mali, and Niger exited in January 2025?",
+    a:"12 member states.", ref:"" },
+  { q:"What does China's March 2026 ethnic unity law allow?",
+    a:"It allows targeting people outside China.", ref:"" },
+  { q:"What major economic policy did President Tinubu announce on May 29, 2023?",
+    a:"Removal of fuel subsidy.", ref:"" },
+  { q:"Who is the current Vice President of Nigeria?",
+    a:"Kashim Shettima.", ref:"" },
+  { q:"What happened to France's power grid in June 2026?",
+    a:"68,000 homes lost power.", ref:"" },
+  { q:"Which airport ranked #1 in Skytrax 2026?",
+    a:"Singapore (Changi Airport).", ref:"" },
+  { q:"Name one key policy difference between the APC and PDP on Nigeria's economy.",
+    a:"Open-ended — accept well-reasoned answer.", ref:"" }
+];
+
+const LITERACY = [
+  { q:"Identify the part of speech of the underlined word: She <u>quickly</u> finished her assignment.",
+    opts:["A. Adjective","B. Adverb","C. Verb"], ans:1 },
+  { q:"Which word is a noun in this sentence? <em>Honesty is the best policy.</em>",
+    opts:["A. Best","B. Honesty","C. Policy"], ans:1 },
+  { q:"Identify the verb in the sentence: <em>The children were playing outside.</em>",
+    opts:["A. Children","B. Were playing","C. Outside"], ans:1 },
+  { q:"Which option correctly identifies the adjective?",
+    opts:["A. Run","B. Beautiful","C. Quickly"], ans:1 },
+  { q:"Identify the pronoun in this sentence: <em>They went to the market.</em>",
+    opts:["A. Went","B. They","C. Market"], ans:1 },
+  { q:"Which word is a preposition?",
+    opts:["A. Under","B. Running","C. Happy"], ans:0 },
+  { q:"Identify the conjunction in the sentence: <em>I wanted to go, but I was tired.</em>",
+    opts:["A. Wanted","B. But","C. Tired"], ans:1 },
+  { q:"Which sentence uses the adverb correctly?",
+    opts:["A. She sings beautiful.","B. She sings beautifully.","C. She sings beauty."], ans:1 },
+  { q:"Identify the interjection:",
+    opts:["A. Wow! That's amazing.","B. She runs fast.","C. He is tall."], ans:0 },
+  { q:"Choose the correct sentence:",
+    opts:["A. Each of the boys have a book.","B. Each of the boys has a book.","C. Each of the boys having a book."], ans:1 },
+  { q:"What is a protagonist?",
+    opts:["A. The villain","B. The main character","C. The narrator"], ans:1 },
+  { q:"What is a setting in literature?",
+    opts:["A. The message of the story","B. The time and place of the story","C. The conflict"], ans:1 },
+  { q:"What is a plot?",
+    opts:["A. The characters","B. The sequence of events","C. The theme"], ans:1 },
+  { q:"A theme is:",
+    opts:["A. The lesson or message","B. The main character","C. The setting"], ans:0 },
+  { q:'What is a simile?',
+    opts:['A. A comparison using "like" or "as"','B. A direct comparison','C. Giving human qualities to objects'], ans:0 },
+  { q:'What is a metaphor?',
+    opts:['A. Comparison using "like"','B. Direct comparison without "like" or "as"','C. Repetition of sounds'], ans:1 },
+  { q:"What is personification?",
+    opts:["A. Giving human traits to non-human things","B. Comparing two objects","C. Repeating words"], ans:0 },
+  { q:"A poem is:",
+    opts:["A. A long story","B. Writing with rhythm and expression","C. A play"], ans:1 },
+  { q:"What is a character?",
+    opts:["A. The place of the story","B. A person or figure in a story","C. The lesson"], ans:1 },
+  { q:"What is conflict in a story?",
+    opts:["A. The ending","B. The problem or struggle","C. The beginning"], ans:1 }
+];
+
+const MATH_JSS = [
+  { q:"If 2(x + 5) = 18, find the value of x.",
+    opts:["A. 2","B. 4","C. 10","D. 25"], ans:1 },
+  { q:"I subtract 8 from a certain number. I then multiply the result by 3; the final answer is 21. What is the original number?",
+    opts:["A. 15","B. 45","C. –3","D. –1"], ans:0 },
+  { q:"What is the sum of interior angles of a polygon with 5 sides?",
+    opts:["A. 180°","B. 340°","C. 540°","D. 1050°"], ans:2 },
+  { q:"Expand (m + 5n)(m − 3n).",
+    opts:["A. m² + 8mn + 9n²","B. 2m + 2mn + 3n²","C. 5m² + 2mn + 9n²","D. m² + 2mn − 15n²"], ans:3 },
+  { q:"A basket contains 4 red balls and 8 white balls. If a ball is picked at random, what is the probability that it is red?",
+    opts:["A. 1/3","B. 5/12","C. 2/3","D. 1/2"], ans:0 },
+  { q:"What is the base ten equivalent of 10111₂?",
+    opts:["A. 45","B. 23","C. 15","D. 12"], ans:1 },
+  { q:"Find 2/11 of (2¾ + 5½).",
+    opts:["A. 1","B. 5⅖","C. 23⅔","D. 1½"], ans:3 },
+  { q:"An angle that is less than 90° is called _____.",
+    opts:["A. Reflex angle","B. Obtuse angle","C. Acute angle","D. Right angle"], ans:2 },
+  { q:`From the triangle below, find the value of x&deg;.<br><br><svg viewBox="0 0 260 160" width="240" height="148" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:6px auto 2px"><polygon points="30,130 230,130 130,20" fill="#eef4ff" stroke="#2B5BA8" stroke-width="2.2"/><path d="M50,130 A22,22 0 0,1 47,108" fill="none" stroke="#C9A84C" stroke-width="1.8"/><path d="M210,130 A22,22 0 0,0 213,108" fill="none" stroke="#C9A84C" stroke-width="1.8"/><path d="M120,34 A14,14 0 0,1 140,34" fill="none" stroke="#C9A84C" stroke-width="1.8"/><text x="24" y="153" font-size="13" font-weight="700" fill="#0D1B3E" font-family="Arial,sans-serif">65&#176;</text><text x="197" y="153" font-size="13" font-weight="700" fill="#0D1B3E" font-family="Arial,sans-serif">58&#176;</text><text x="117" y="16" font-size="13" font-weight="700" fill="#B5272E" font-family="Arial,sans-serif">x&#176;</text></svg>`,
+    opts:["A. 123","B. 90","C. 57","D. 80"], ans:2 },
+  { q:"A scores of four students in a maths test are 12, 10, 15 and 11. What is the mean score?",
+    opts:["A. 15","B. 12","C. 13","D. 10"], ans:1 }
+];
+
+const MATH_SS = [
+  { q:"Find the roots of the equation x² − 5x + 6 = 0.",
+    opts:["A. 1, 6","B. 2, 3","C. –2, –3","D. 3, 6"], ans:1 },
+  { q:"Given that 2x + y = 7 and x − y = 2, the values of x and y respectively are:",
+    opts:["A. 2, 3","B. 4, 1","C. 1, 3","D. 3, 1"], ans:3 },
+  { q:"The equation of a straight line is y = 2x + 3. What is its gradient?",
+    opts:["A. 2","B. 3","C. –2","D. 5"], ans:0 },
+  { q:"If y = 3x² − 5, find y when x = –3.",
+    opts:["A. –32","B. 15","C. 22","D. –17"], ans:2 },
+  { q:"The diameter of a cylindrical container is 14 cm. Find its volume if it is 10 cm high. (Take π = 22/7)",
+    opts:["A. 1540 cm³","B. 6160 cm³","C. 140 cm³","D. 24 cm³"], ans:0 },
+  { q:"The radius of a sector subtending 60° at the centre is 14 cm. What is the length of the arc? (π = 22/7)",
+    opts:["A. 25.30 cm","B. 8.36 cm","C. 54 cm","D. 14.67 cm"], ans:3 },
+  { q:"Solve for x if (3x − 5)/4 = (2x + 3)/6.",
+    opts:["A. 12","B. 4½","C. 3⅘","D. 7/9"], ans:1 },
+  { q:"Evaluate (8x⁶y⁹)^(1/3).",
+    opts:["A. 4x¹²y¹⁸","B. 2x²y³","C. 24x¹⁸y","D. 8xy"], ans:1 },
+  { q:"If sin θ = 12/13 and θ is acute, find the value of cos θ.",
+    opts:["A. 13/12","B. 5/13","C. 5/12","D. 1"], ans:1 },
+  { q:"The gradient between points A(1, 2) and B(3, 6) is:",
+    opts:["A. 1","B. 2","C. 3","D. 4"], ans:1 }
+];
+
+/* ══════════════════════════════════════
+   SHARED: build a question-number grid
+   States: default / active / answered
+══════════════════════════════════════ */
+function buildGrid(count, containerId, onSelect) {
+  const wrap = document.getElementById(containerId);
+
+  // Grid row
+  const gridDiv = document.createElement('div');
+  gridDiv.className = 'q-grid';
+  gridDiv.id = 'grid-' + containerId;
+
+  for (let i = 0; i < count; i++) {
+    const btn = document.createElement('button');
+    btn.className = 'q-num-btn';
+    btn.textContent = i + 1;
+    btn.dataset.idx = i;
+    btn.addEventListener('click', () => onSelect(i));
+    gridDiv.appendChild(btn);
+  }
+
+  // Placeholder (shown before any number is tapped)
+  const ph = document.createElement('div');
+  ph.className = 'q-placeholder';
+  ph.id = 'ph-' + containerId;
+  ph.innerHTML = '<div class="big-icon">&#128073;</div>Pick a question number above to begin';
+
+  // Question panel (hidden until a number is tapped)
+  const panel = document.createElement('div');
+  panel.className = 'q-panel';
+  panel.id = 'panel-' + containerId;
+
+  wrap.innerHTML = '';
+  wrap.appendChild(gridDiv);
+  wrap.appendChild(ph);
+  wrap.appendChild(panel);
+}
+
+function setGridActive(containerId, idx) {
+  document.querySelectorAll('#grid-' + containerId + ' .q-num-btn').forEach((b, i) => {
+    b.classList.toggle('active', i === idx);
+  });
+}
+
+function markGridAnswered(containerId, idx) {
+  const btn = document.querySelector('#grid-' + containerId + ' .q-num-btn[data-idx="' + idx + '"]');
+  if (btn) btn.classList.add('answered');
+}
+
+function showPanel(containerId, html) {
+  document.getElementById('ph-' + containerId).style.display = 'none';
+  const panel = document.getElementById('panel-' + containerId);
+  panel.className = 'q-panel visible';
+  panel.innerHTML = html;
+}
+
+/* ══════════════════════════════════════
+   OPEN-ENDED (Bible / Current Affairs)
+   Grid of numbers → click → question
+   shown. "Show Answer" → answer visible.
+   Can jump to any question freely.
+══════════════════════════════════════ */
+function renderOpenEnded(data, containerId) {
+  const pfx = '_oe_' + containerId;
+
+  buildGrid(data.length, containerId, function(idx) {
+    setGridActive(containerId, idx);
+    const item = data[idx];
+    showPanel(containerId, `
+      <div class="open-q-card">
+        <div class="open-q-num">Question ${idx + 1} of ${data.length}</div>
+        <div class="open-q-text">${item.q}</div>
+        <button class="reveal-btn" id="${pfx}-reveal">Show Answer</button>
+        <div class="answer-box" id="${pfx}-ans">
+          <strong>Answer:</strong> ${item.a}
+          ${item.ref ? '<div class="answer-ref">&#128214; ' + item.ref + '</div>' : ''}
+        </div>
+      </div>`);
+
+    document.getElementById(pfx + '-reveal').addEventListener('click', function() {
+      const ans   = document.getElementById(pfx + '-ans');
+      const shown = ans.classList.contains('shown');
+      ans.classList.toggle('shown', !shown);
+      this.textContent = shown ? 'Show Answer' : 'Hide Answer';
+      if (!shown) markGridAnswered(containerId, idx);
+    });
+  });
+}
+
+/* ══════════════════════════════════════
+   MCQ ENGINE
+   Grid of numbers → click → question.
+   Answer locks options + shows feedback.
+   Answered numbers turn green.
+   Score shown when all answered.
+══════════════════════════════════════ */
+function buildMCQ(questions, containerId) {
+  const container = document.getElementById(containerId);
+  const pfx = '_quiz_' + containerId;
+
+  // Track per-question state
+  const state = questions.map(() => ({ answered: false, chosen: null }));
+
+  function countAnswered() { return state.filter(s => s.answered).length; }
+
+  buildGrid(questions.length, containerId, function(idx) {
+    setGridActive(containerId, idx);
+    renderQuestion(idx);
+  });
+
+  function renderQuestion(idx) {
+    const q = questions[idx];
+    const s = state[idx];
+
+    let optsHTML = q.opts.map((o, i) => {
+      let cls = 'option-btn';
+      let disabled = '';
+      if (s.answered) {
+        disabled = 'disabled';
+        if (i === q.ans) cls += ' correct';
+        else if (i === s.chosen) cls += ' wrong';
+      }
+      return `<button class="${cls}" ${disabled} onclick="window['${pfx}_pick'](${idx},${i})">${o}</button>`;
+    }).join('');
+
+    let fbHTML = '';
+    if (s.answered) {
+      if (s.chosen === q.ans) {
+        fbHTML = '<div class="feedback-box correct">&#10003; Correct!</div>';
+      } else {
+        fbHTML = '<div class="feedback-box wrong">&#10007; Incorrect. Correct answer: ' + q.opts[q.ans] + '</div>';
+      }
+    }
+
+    showPanel(containerId, `
+      <div class="q-counter">Question ${idx + 1} of ${questions.length} &nbsp;&#8226;&nbsp; ${countAnswered()} answered</div>
+      <div class="question-card">
+        <div class="question-text">${q.q}</div>
+        ${optsHTML}
+        ${fbHTML}
+      </div>`);
+
+    // Check if all done — show score banner below grid
+    if (countAnswered() === questions.length) {
+      showScoreBanner();
+    }
+  }
+
+  window[pfx + '_pick'] = function(idx, chosen) {
+    if (state[idx].answered) return;
+    state[idx].answered = true;
+    state[idx].chosen   = chosen;
+    markGridAnswered(containerId, idx);
+    renderQuestion(idx);
+  };
+
+  function showScoreBanner() {
+    const score = state.filter((s, i) => s.chosen === questions[i].ans).length;
+    const total = questions.length;
+    const pct   = Math.round((score / total) * 100);
+    const msg   = pct >= 80 ? '&#127881; Excellent work!' : pct >= 60 ? '&#128079; Good effort!' : '&#128218; Keep studying!';
+
+    // Only add banner once
+    if (document.getElementById('score-banner-' + containerId)) return;
+    const banner = document.createElement('div');
+    banner.id = 'score-banner-' + containerId;
+    banner.className = 'score-card visible mt-3';
+    banner.innerHTML = `
+      <div class="score-circle">
+        <span class="sc-num">${score}</span>
+        <span class="sc-den">/ ${total}</span>
+      </div>
+      <div class="score-title">Quiz Complete!</div>
+      <div class="score-pct">${pct}%</div>
+      <div class="score-msg">${msg}</div>
+      <button class="btn-nav mt-3" onclick="window['${pfx}_reset']()">&#8634; Try Again</button>`;
+    document.getElementById(containerId).appendChild(banner);
+  }
+
+  window[pfx + '_reset'] = function() {
+    state.forEach(s => { s.answered = false; s.chosen = null; });
+    buildMCQ(questions, containerId);
+  };
+}
+
+/* ══════════════════════════════════════
+   TAB SWITCHING
+══════════════════════════════════════ */
+const SECTIONS = ['bible','current','literacy','mathJSS','mathSS'];
+
+document.querySelectorAll('.nav-tabs .nav-link').forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.nav-tabs .nav-link').forEach(function(b) {
+      b.classList.remove('active');
+    });
+    btn.classList.add('active');
+    var target = btn.getAttribute('data-target');
+    SECTIONS.forEach(function(id) {
+      var el = document.getElementById('tab-' + id);
+      if (id === target) {
+        el.classList.remove('d-none');
+      } else {
+        el.classList.add('d-none');
+      }
+    });
+  });
+});
+
+/* ══════════════════════════════════════
+   INIT
+══════════════════════════════════════ */
+renderOpenEnded(BIBLE,   'bible-questions');
+renderOpenEnded(CURRENT, 'current-questions');
+buildMCQ(LITERACY, 'literacy-quiz');
+buildMCQ(MATH_JSS, 'mathJSS-quiz');
+buildMCQ(MATH_SS,  'mathSS-quiz');
+</script>
+
+</body>
+</html>
